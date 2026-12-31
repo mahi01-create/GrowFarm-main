@@ -1,0 +1,17 @@
+{
+  "name": "growfarm-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GrowFarm full-stack workspace scripts for npm and VS Code Live Server",
+  "scripts": {
+    "start": "npm --prefix GrowFarm-main/client start",
+    "start:all": "node scripts/start-all.js",
+    "live": "node scripts/start-all.js --live",
+    "client": "npm --prefix GrowFarm-main/client start",
+    "server": "npm --prefix GrowFarm-main/server start",
+    "ml": "\"GrowFarm-main\\ML FAST API\\.venv\\Scripts\\uvicorn.exe\" main:app --app-dir \"GrowFarm-main\\ML FAST API\" --host 0.0.0.0 --port 8001",
+    "build": "npm --prefix GrowFarm-main/client run build",
+    "test": "npm --prefix GrowFarm-main/client test -- --watchAll=false",
+    "seed": "node GrowFarm-main/server/seed_districts.js"
+  }
+}

@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Launch Chrome against npm dev server (3000)",
+            "url": "http://localhost:3000",
+            "webRoot": "${workspaceFolder}"
+        },
+        {
+            "type": "chrome",
+            "request": "launch",
+            "name": "Launch Chrome against Live Server (5500)",
+            "url": "http://127.0.0.1:5500",
+            "webRoot": "${workspaceFolder}/GrowFarm-main/client/build"
+        }
+    ]
+}

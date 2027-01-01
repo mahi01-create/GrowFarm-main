@@ -4,7 +4,14 @@ const bill = require('../models/bill');
 
 module.exports.trader_registration = async function (req, res) {
     try {
-        trader_details.findOne({ GST_No: req.body.GST_No }, async function (err, present) {
+        const { GST_No, Password } = req.body || {};
+        if (typeof GST_No !== "string" || typeof Password !== "string" || !GST_No.trim() || !Password) {
+            return res.json({
+                error: "GST number and password are required",
+                status: "error"
+            });
+        }
+        trader_details.findOne({ GST_No: GST_No.trim() }, async function (err, present) {
             if (err) {
                 console.log(err);
                 return res.json({
@@ -21,7 +28,7 @@ module.exports.trader_registration = async function (req, res) {
                 }
                 else {
                     try {
-                        await trader_details.create(req.body);
+                        await trader_details.create({ GST_No: GST_No.trim(), Password });
                         return res.json({
                             status: "ok"
                         })
@@ -73,7 +80,12 @@ module.exports.get_trader_details = function (req, res) {
 
 module.exports.trader_login = function (req, res) {
     try {
-        if (req.body.GST_No && req.body.Password) {
+        if (
+            typeof req.body.GST_No === "string" &&
+            typeof req.body.Password === "string" &&
+            req.body.GST_No &&
+            req.body.Password
+        ) {
             trader_details.findOne({ GST_No: req.body.GST_No }, function (err, trader) {
                 if (!trader) {
                     return res.json({

@@ -1,30 +1,81 @@
-.Diseasedete {
-  /* background-color: aqua; */
-  float: left;
-  margin-top: 38px;
-  padding: 15px;
-  box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px,
-  rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px,
-  rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px;
-  
+.disease-page {
+  margin: 100px auto 40px;
+  padding: 0 20px;
+  max-width: 1200px;
+  width: 100%;
+  box-sizing: border-box;
 }
-.Diseasedete2 {
-  /* background-color: rgb(20, 34, 34); */
-  float: left;
-  
-  margin: 100px auto 0px;
-  width: 60%;
-  
-  padding-left: 20px;
-  
-}
-.mainbox {
-  margin-left: 120px;
 
-  
- 
+.disease-title {
+  margin-bottom: 20px;
+  text-align: center;
 }
-/* .btn{
-    background-color: rgba(72, 151, 70, 0.84);
-    padding: 4px;
-} */
+
+.disease-upload-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.disease-upload-btn {
+  background-color: green;
+  color: #ffffff;
+  border-color: green;
+}
+
+.disease-error-alert {
+  max-width: 720px;
+  margin: 12px auto 20px;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+.mainbox {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 28px;
+  margin: 24px auto 0;
+  width: 100%;
+}
+
+.Diseasedete {
+  flex: 0 1 360px;
+  max-width: 100%;
+  padding: 15px;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: rgba(0, 0, 0, 0.16) 0px 10px 30px;
+}
+
+.disease-preview-img {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  border-radius: 6px;
+  display: block;
+}
+
+.Diseasedete2 {
+  flex: 1 1 420px;
+  max-width: 100%;
+  overflow-x: auto;
+  text-align: left;
+}
+
+.Diseasedete2 #F_model_Table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.Diseasedete2 #F_model_Table td,
+.Diseasedete2 #F_model_Table th {
+  padding: 10px 12px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  vertical-align: top;
+}

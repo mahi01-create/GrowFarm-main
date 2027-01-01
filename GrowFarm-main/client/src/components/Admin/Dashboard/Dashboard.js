@@ -152,27 +152,25 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
+    if (!districnewdata3 || districnewdata3 === "0") return;
     const getTaluka = async () => {
       const rescountry = await fetch(
-        `http://localhost:8000/scheme/list/${districnewdata3}`
+        `http://localhost:8000/scheme/list/${encodeURIComponent(districnewdata3)}`
       );
       const rescon = await rescountry.json();
-      console.log(rescon);
       setTalukadata2(Array.isArray(rescon) ? rescon : []);
-      console.warn(Talukadata2);
     };
     getTaluka();
   }, [districnewdata3]);
 
   useEffect(() => {
+    if (!districnewdata3 || districnewdata3 === "0" || !Taluka2 || Taluka2 === "0") return;
     const getVillage = async () => {
       const rescountry = await fetch(
-        `http://localhost:8000/scheme/list/${districnewdata3}/${Taluka2}`
+        `http://localhost:8000/scheme/list/${encodeURIComponent(districnewdata3)}/${encodeURIComponent(Taluka2)}`
       );
       const rescon = await rescountry.json();
-      console.log(rescon);
       setVillagedata(Array.isArray(rescon) ? rescon : []);
-      console.warn("what");
     };
     getVillage();
   }, [districnewdata3, Taluka2]);

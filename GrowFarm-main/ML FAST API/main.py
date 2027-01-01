@@ -100,9 +100,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-WEATHER_API_KEY = os.environ.get('OPENWEATHER_API_KEY', 'REMOVED_OPENWEATHER_KEY')
-FORECAST_API_KEY = os.environ.get('OPENWEATHER_FORECAST_KEY', 'REMOVED_OPENWEATHER_KEY')
+from dotenv import load_dotenv
 
+load_dotenv()
+
+WEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
+FORECAST_API_KEY = os.getenv("OPENWEATHER_FORECAST_KEY")
+
+if not WEATHER_API_KEY or not FORECAST_API_KEY:
+    raise RuntimeError("OpenWeather API keys are missing. Check your .env file.")
 
 def _strip_html(text: str) -> str:
     return re.sub(r'\s+', ' ', re.sub(r'<.*?>', ' ', str(text))).strip()

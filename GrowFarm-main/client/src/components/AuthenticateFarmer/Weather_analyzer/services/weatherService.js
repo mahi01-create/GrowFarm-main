@@ -1,9 +1,14 @@
 import { DateTime } from "luxon";
 
-const API_KEY = "1fa9ff4126d95b8db54f3897a208e91c";
+const API_KEY = process.env.REACT_APP_OPENWEATHER_API_KEY || "";
 const BASE_URL = "https://api.openweathermap.org/data/2.5";
 
 const getWeatherData = (infoType, searchParams) => {
+  if (!API_KEY) {
+    return Promise.reject(
+      new Error("Missing REACT_APP_OPENWEATHER_API_KEY in client/.env")
+    );
+  }
   const url = new URL(BASE_URL + "/" + infoType);
   url.search = new URLSearchParams({ ...searchParams, appid: API_KEY });
 

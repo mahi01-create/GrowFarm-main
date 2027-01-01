@@ -50,19 +50,21 @@ export default class Login extends Component {
     });
   }
 
-  Password(e){
-    this.setState({Password : e.target.value}, function(){
-      const Password =sha256(this.state.Password);
-      console.log(Password)
-     if (this.state.Password.match(`^(?=.*[0-9])(?=.*[!@#$%^&*])[a-zA-Z0-9!@#$%^&*]{7,15}$`)){
-  this.setState({
-    alertbox4 : false,
-  }); 
-}else{
-  this.setState({
-    alertbox4 : true,
-  })
-}
+  Password(e) {
+    this.setState({ Password: e.target.value }, function () {
+      if (
+        this.state.Password.match(
+          `^(?=.*[0-9])(?=.*[!@#$%^&*])[a-zA-Z0-9!@#$%^&*]{7,15}$`
+        )
+      ) {
+        this.setState({
+          alertbox4: false,
+        });
+      } else {
+        this.setState({
+          alertbox4: true,
+        });
+      }
     });
   }
 
@@ -145,9 +147,7 @@ export default class Login extends Component {
               .then((res) => res.json())
               .then((data) => {
                 if (data.status === "ok") {
-                  console.log(data)
-                  console.log(Password , "pin")
-                  alert("New password Updated")
+                  alert("New password Updated");
                   window.location.href = "./sign-in";
                 }
                 else{
@@ -270,7 +270,7 @@ style={
 <div className="mb-3">
    <label>Create New Password</label>
   <input
-  // type="number"
+  type="password"
   className="form-control"
   id="forgotpin_data"
   placeholder="Enter New Password"
@@ -283,7 +283,7 @@ style={
 <div className="mb-3">
    <label>Confirm New Password</label>
   <input
-  // type="number"
+  type="password"
   className="form-control"
   id="forgotpin_data"
   placeholder="Enter New Password"

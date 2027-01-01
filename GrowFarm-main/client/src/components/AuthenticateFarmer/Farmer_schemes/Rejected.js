@@ -1,57 +1,66 @@
-import React from "react";
-import { useEffect, useState } from "react";
-import Table from "react-bootstrap/Table";
-import Modal from "react-bootstrap/Modal";
-import Moment from 'moment';
+import React, { useEffect, useState } from "react";
+import { Button, Modal, Table } from "react-bootstrap";
+import Moment from "moment";
 import "./SchemesMain.css";
-import Button from "react-bootstrap/Button";
+
+function getFarmerFromStorage() {
+  try {
+    const raw = localStorage.getItem("user");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function Rejected() {
   const [schemedata, setschemedata] = useState([]);
-  const [morebtntry, setmorebtntry] = useState();
+  const [morebtntry, setmorebtntry] = useState(null);
   const [show, setShow] = useState(false);
-  const auth = localStorage.getItem("user");
+  const [loading, setLoading] = useState(false);
+  const farmer = getFarmerFromStorage();
 
   useEffect(() => {
-    if (!auth) return;
+    if (!farmer) return;
     getschemedata();
-    console.log(JSON.parse(auth).Farmertype);
-    console.log(JSON.parse(auth).Category);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function getschemedata() {
+    if (!farmer || !farmer.Farmerid) return;
+    setLoading(true);
     fetch(
-      `http://localhost:8000/farmer/rejectedapplications/${
-        JSON.parse(auth).Farmerid}`,
-      {
-        method: "GET",
-        crossDomain: true,
-      }
+      `http://localhost:8000/farmer/rejectedapplications/${encodeURIComponent(
+        farmer.Farmerid
+      )}`,
+      { method: "GET" }
     )
       .then((response) => response.json())
       .then((data) => {
         setschemedata(Array.isArray(data) ? data : []);
-        console.warn(data, "lol");
+        setLoading(false);
+      })
+      .catch(() => {
+        setschemedata([]);
+        setLoading(false);
       });
   }
 
   function handlemoreinfo(Schemeid) {
-    fetch(`http://localhost:8000/scheme/schemeinfo/${Schemeid}`, {
+    fetch(`http://localhost:8000/scheme/schemeinfo/${encodeURIComponent(Schemeid)}`, {
       method: "GET",
     })
       .then((response) => response.json())
       .then((data) => {
-        console.warn(data);
-        getschemedata();
-        setmorebtntry(data);
-        setShow(true);
+        if (data && data.status !== "error") {
+          setmorebtntry(data);
+          setShow(true);
+        }
       });
   }
- 
 
-  if (!auth) {
+  if (!farmer) {
     return (
-      <div style={{ marginTop: "120px" }}>
+      <div style={{ marginTop: "40px" }}>
         <h2>Login Required</h2>
       </div>
     );
@@ -59,7 +68,10 @@ export default function Rejected() {
 
   return (
     <>
-     <h5>Rejected scheme of  <span style={{color : "green"}}>{JSON.parse(auth).Name}.</span></h5>
+      <h5>
+        Rejected schemes for <span style={{ color: "green" }}>{farmer.Name}.</span>
+      </h5>
+      <div className="F_Schemes_Table_Wrap">
         <Table striped bordered hover className="F_Schemes_Table">
           <thead>
             <tr>
@@ -72,57 +84,92 @@ export default function Rejected() {
             </tr>
           </thead>
           <tbody>
-            {schemedata.map((scheme, idx) => {
-
-              
-                          return (
-                <>
-                  <tr>
-                    <td>{idx + 1}</td>
-                    <td>{scheme.Title}</td>
-                    <td> {Moment(scheme.Applieddate).format('DD-MM-YYYY')} </td>
-                    <td> {Moment(scheme.Reponcedate).format('DD-MM-YYYY')} </td>
-                    <td> {Moment(scheme.Expired).format('DD-MM-YYYY')} </td>
-                    <td onClick={() => handlemoreinfo(scheme.Schemeid)}>
-                      <Button variant="info">More Info</Button>
-                    </td>
-                  </tr>
-
-                  {show ? (
-                    <Modal
-                      show={show}
-                      backdrop="static"
-                      keyboard={true}
-                      size="xl"
-                      onHide={() => setShow(false)}
-                      dialogClassName="modal-190w"
-                      aria-labelledby="example-custom-modal-styling-title"
+            {loading ? (
+              <tr>
+                <td colSpan={6} style={{ textAlign: "center" }}>
+                  Loading rejected schemes...
+                </td>
+              </tr>
+            ) : schemedata.length === 0 ? (
+              <tr>
+                <td colSpan={6} style={{ textAlign: "center" }}>
+                  No rejected schemes found
+                </td>
+              </tr>
+            ) : (
+              schemedata.map((scheme, idx) => (
+                <tr key={scheme.Schemeid || idx}>
+                  <td>{idx + 1}</td>
+                  <td>{scheme.Title}</td>
+                  <td>
+                    {scheme.Applieddate
+                      ? Moment(scheme.Applieddate).format("DD-MM-YYYY")
+                      : "N/A"}
+                  </td>
+                  <td>
+                    {scheme.Reponcedate && Moment(scheme.Reponcedate).isValid()
+                      ? Moment(scheme.Reponcedate).format("DD-MM-YYYY")
+                      : scheme.Reponcedate || "N/A"}
+                  </td>
+                  <td>
+                    {scheme.Expired
+                      ? Moment(scheme.Expired).format("DD-MM-YYYY")
+                      : "N/A"}
+                  </td>
+                  <td>
+                    <Button
+                      variant="info"
+                      onClick={() => handlemoreinfo(scheme.Schemeid)}
                     >
-                      <Modal.Header closeButton>
-                        <Modal.Title id="example-custom-modal-styling-title">
-                          {morebtntry.Title}
-                        </Modal.Title>
-                      </Modal.Header>
-                      <Modal.Body>
-                        <p> {morebtntry._id} </p>
-                        <p> {morebtntry.Description} </p>
-                        <p> {morebtntry.Benefits} </p>
-                        <p> {morebtntry.How} </p>
-                        <p> {morebtntry.More} </p>
-                        <p>  {Moment(morebtntry.Start).format('DD-MM-YYYY')} </p>
-                        <p>  {Moment(morebtntry.Expired).format('DD-MM-YYYY')} </p>
-                        <p> {morebtntry.Category[0]} </p>
-                        <p> {morebtntry.Category[1]} </p>
-                        <p> {morebtntry.Farmertype[0]} </p>
-                        <p> {morebtntry.Farmertype[1]} </p>
-                      </Modal.Body>
-                    </Modal>
-                  ) : null}
-                </>
-              );
-            })}
+                      More Info
+                    </Button>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </Table>
+      </div>
+
+      {show && morebtntry ? (
+        <Modal
+          show={show}
+          backdrop="static"
+          keyboard={true}
+          size="xl"
+          onHide={() => setShow(false)}
+          aria-labelledby="rejected-scheme-modal-title"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title id="rejected-scheme-modal-title">
+              {morebtntry.Title}
+            </Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <p><strong>Scheme ID:</strong> {morebtntry.Schemeid}</p>
+            <p><strong>Description:</strong> {morebtntry.Description}</p>
+            <p><strong>Benefits:</strong> {morebtntry.Benefits}</p>
+            <p><strong>How to Apply:</strong> {morebtntry.How}</p>
+            <p><strong>More Info:</strong> {morebtntry.More}</p>
+            <p>
+              <strong>Start Date:</strong>{" "}
+              {morebtntry.Start ? Moment(morebtntry.Start).format("DD-MM-YYYY") : "N/A"}
+            </p>
+            <p>
+              <strong>Expired Date:</strong>{" "}
+              {morebtntry.Expired ? Moment(morebtntry.Expired).format("DD-MM-YYYY") : "N/A"}
+            </p>
+            <p>
+              <strong>Category:</strong>{" "}
+              {Array.isArray(morebtntry.Category) ? morebtntry.Category.join(", ") : "N/A"}
+            </p>
+            <p>
+              <strong>Farmer Type:</strong>{" "}
+              {Array.isArray(morebtntry.Farmertype) ? morebtntry.Farmertype.join(", ") : "N/A"}
+            </p>
+          </Modal.Body>
+        </Modal>
+      ) : null}
     </>
   );
 }

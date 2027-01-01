@@ -1,94 +1,191 @@
 import axios from "axios";
 import React, { Component } from "react";
-import { Button } from "react-bootstrap";
+import { Alert, Button, Spinner } from "react-bootstrap";
 import "./style.css";
 
-class App extends Component {
+const ML_API_BASE = "http://localhost:8001";
+
+class DiseaseDetection extends Component {
   state = {
     selectedFile: null,
-    Diseas: [],
-    Sugestions: [],
+    Diseas: null,
     previewimg: null,
     data: false,
+    loading: false,
+    error: "",
   };
+
+  componentWillUnmount() {
+    if (this.state.previewimg) {
+      URL.revokeObjectURL(this.state.previewimg);
+    }
+  }
 
   onFileChange = (event) => {
-    this.setState({ selectedFile: event.target.files[0] });
-    this.setState({ previewimg: URL.createObjectURL(event.target.files[0]) });
-  };
-  onFileUpload = () => {
-    if (!this.state.selectedFile) {
-      alert("Please select an image first.");
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
+    if (this.state.previewimg) {
+      URL.revokeObjectURL(this.state.previewimg);
+    }
+
+    if (!file.type.startsWith("image/")) {
+      this.setState({
+        selectedFile: null,
+        previewimg: null,
+        data: false,
+        error: "Please select a valid image file (JPG, PNG, or WEBP).",
+      });
       return;
     }
-    const formData = new FormData();
 
+    this.setState({
+      selectedFile: file,
+      previewimg: URL.createObjectURL(file),
+      data: false,
+      error: "",
+    });
+  };
+
+  onFileUpload = () => {
+    if (!this.state.selectedFile) {
+      this.setState({ error: "Please select a plant leaf image before uploading." });
+      return;
+    }
+
+    const formData = new FormData();
     formData.append(
       "file",
       this.state.selectedFile,
       this.state.selectedFile.name
     );
-    console.log(this.state.selectedFile);
-    console.log(this.state.selectedFile.name);
 
-    axios.post("http://localhost:8001/Crop_Diseas", formData)
-      .then((data) => {
-        this.setState({ Diseas: data.data });
-        this.setState({ Sugestions: data.data.Sugession || data.data["Steps & Suggestions"] || [] });
-        this.setState({ data: true });
-        console.log(data);
+    this.setState({ loading: true, error: "", data: false });
+
+    axios
+      .post(`${ML_API_BASE}/Crop_Diseas`, formData)
+      .then((response) => {
+        const result = response.data || {};
+        if (result.error) {
+          this.setState({
+            loading: false,
+            data: false,
+            error: result.error,
+          });
+          return;
+        }
+        this.setState({
+          Diseas: result,
+          data: true,
+          loading: false,
+          error: "",
+        });
       })
       .catch((err) => {
         console.error(err);
-        alert("Failed to connect to ML disease detection API on http://localhost:8001");
+        let message =
+          "Could not reach the ML disease detection service at http://localhost:8001. Please start the ML FastAPI server and try again.";
+        if (err.response && err.response.data) {
+          const detail =
+            err.response.data.detail ||
+            err.response.data.error ||
+            JSON.stringify(err.response.data);
+          message = `Disease detection failed (${err.response.status}): ${detail}`;
+        }
+        this.setState({
+          loading: false,
+          data: false,
+          error: message,
+        });
       });
   };
 
   render() {
-    return (
-      <>
-        <h3 style={{ marginTop: "100px" }}>Disease detection</h3>
+    const { Diseas, data, loading, error, previewimg } = this.state;
 
-        <div>
-          <input type="file" onChange={this.onFileChange} />
-          <Button style={{backgroundColor : "green" , color : "white"}} variant="success" className="btn" onClick={this.onFileUpload}>Upload!</Button>
+    return (
+      <div className="disease-page">
+        <h3 className="disease-title">Disease Detection</h3>
+
+        <div className="disease-upload-controls">
+          <input
+            type="file"
+            accept="image/*"
+            onChange={this.onFileChange}
+            disabled={loading}
+          />
+          <Button
+            variant="success"
+            className="disease-upload-btn"
+            onClick={this.onFileUpload}
+            disabled={loading}
+          >
+            {loading ? (
+              <>
+                <Spinner
+                  as="span"
+                  animation="border"
+                  size="sm"
+                  role="status"
+                  aria-hidden="true"
+                  className="me-2"
+                />
+                Analyzing...
+              </>
+            ) : (
+              "Upload!"
+            )}
+          </Button>
         </div>
+
+        {error ? (
+          <Alert variant="danger" className="disease-error-alert" role="alert">
+            {error}
+          </Alert>
+        ) : null}
+
         <div className="mainbox">
-          {this.state.data ? (
+          {data && Diseas ? (
             <>
               <div className="Diseasedete">
-                <img src={this.state.previewimg} width="400" alt="Plant preview" />
+                <img
+                  src={previewimg}
+                  alt="Plant leaf preview"
+                  className="disease-preview-img"
+                />
               </div>
               <div className="Diseasedete2">
                 <table id="F_model_Table">
-                  <tr>
-                    <th>Crop Name</th>
-                    <td> {this.state.Diseas.Crop} </td>
-                  </tr>
-                  <tr>
-                    <th>Crop Disease</th>
-                    <td>{this.state.Diseas.Diseas} </td>
-                  </tr>
-                  <tr>
-                    <th>Crop Cause</th>
-                    <td>{this.state.Diseas.Cause}</td>
-                  </tr>
-
-                 
-                  <tr>
-                    <th>Crop Suggestion</th>
-                    <td>{this.state.Diseas.Sugession}</td>
-                  </tr>
+                  <tbody>
+                    <tr>
+                      <th>Crop Name</th>
+                      <td>{Diseas.Crop || "N/A"}</td>
+                    </tr>
+                    <tr>
+                      <th>Crop Disease</th>
+                      <td>{Diseas.Diseas || "N/A"}</td>
+                    </tr>
+                    <tr>
+                      <th>Cause &amp; Details</th>
+                      <td>{Diseas.Cause || "N/A"}</td>
+                    </tr>
+                    <tr>
+                      <th>Suggestions</th>
+                      <td>
+                        {Diseas.Sugession ||
+                          Diseas["Steps & Suggestions"] ||
+                          "N/A"}
+                      </td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
             </>
           ) : null}
         </div>
-
-        <br />
-      </>
+      </div>
     );
   }
 }
 
-export default App;
+export default DiseaseDetection;

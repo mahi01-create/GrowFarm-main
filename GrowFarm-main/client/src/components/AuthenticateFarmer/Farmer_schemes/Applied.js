@@ -1,58 +1,66 @@
-import React from "react";
-import { useEffect, useState } from "react";
-import Table from "react-bootstrap/Table";
-import Modal from "react-bootstrap/Modal";
-import Moment from 'moment';
-import Button from "react-bootstrap/Button";
+import React, { useEffect, useState } from "react";
+import { Button, Modal, Table } from "react-bootstrap";
+import Moment from "moment";
 import "./SchemesMain.css";
+
+function getFarmerFromStorage() {
+  try {
+    const raw = localStorage.getItem("user");
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function Applied() {
   const [schemedata, setschemedata] = useState([]);
-  const [morebtntry, setmorebtntry] = useState();
-  const [fullscreen, setFullscreen] = useState(true);
+  const [morebtntry, setmorebtntry] = useState(null);
   const [show, setShow] = useState(false);
-  const auth = localStorage.getItem("user");
+  const [loading, setLoading] = useState(false);
+  const farmer = getFarmerFromStorage();
 
   useEffect(() => {
-    if (!auth) return;
+    if (!farmer) return;
     getschemedata();
-    console.log(JSON.parse(auth).Farmertype);
-    console.log(JSON.parse(auth).Category);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function getschemedata() {
+    if (!farmer || !farmer.Farmerid) return;
+    setLoading(true);
     fetch(
-      `http://localhost:8000/farmer/applicationofschemes/${
-        JSON.parse(auth).Farmerid
-      }`,
-      {
-        method: "GET",
-        crossDomain: true,
-      }
+      `http://localhost:8000/farmer/applicationofschemes/${encodeURIComponent(
+        farmer.Farmerid
+      )}`,
+      { method: "GET" }
     )
       .then((response) => response.json())
       .then((data) => {
         setschemedata(Array.isArray(data) ? data : []);
+        setLoading(false);
+      })
+      .catch(() => {
+        setschemedata([]);
+        setLoading(false);
       });
   }
 
   function handlemoreinfo(Schemeid) {
-    fetch(`http://localhost:8000/scheme/schemeinfo/${Schemeid}`, {
+    fetch(`http://localhost:8000/scheme/schemeinfo/${encodeURIComponent(Schemeid)}`, {
       method: "GET",
     })
       .then((response) => response.json())
       .then((data) => {
-        console.warn(data);
-        console.warn(Schemeid);
-        getschemedata();
-        setmorebtntry(data);
-        setShow(true);
+        if (data && data.status !== "error") {
+          setmorebtntry(data);
+          setShow(true);
+        }
       });
   }
 
-  if (!auth) {
+  if (!farmer) {
     return (
-      <div style={{ marginTop: "120px" }}>
+      <div style={{ marginTop: "40px" }}>
         <h2>Login Required</h2>
       </div>
     );
@@ -60,66 +68,102 @@ export default function Applied() {
 
   return (
     <>
-    <h5>Scheme applied by <span style={{color : "green"}}>{JSON.parse(auth).Name}.</span></h5>
-      <Table striped bordered hover className="F_Schemes_Table">
-        <thead>
-          <tr>
-            <th>No.</th>
-            <th>Scheme Title</th>
-            <th>Applied Date</th>
-            <th>Last Date</th>
-            <th>More Info</th>
-          </tr>
-        </thead>
-        <tbody>
-          {schemedata.map((scheme, idx) => {
-            return (
-              <>
-                <tr>
+      <h5>
+        Schemes applied by <span style={{ color: "green" }}>{farmer.Name}.</span>
+      </h5>
+      <div className="F_Schemes_Table_Wrap">
+        <Table striped bordered hover className="F_Schemes_Table">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Scheme Title</th>
+              <th>Applied Date</th>
+              <th>Last Date</th>
+              <th>More Info</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={5} style={{ textAlign: "center" }}>
+                  Loading applied schemes...
+                </td>
+              </tr>
+            ) : schemedata.length === 0 ? (
+              <tr>
+                <td colSpan={5} style={{ textAlign: "center" }}>
+                  No applied schemes found
+                </td>
+              </tr>
+            ) : (
+              schemedata.map((scheme, idx) => (
+                <tr key={scheme.Schemeid || idx}>
                   <td>{idx + 1}</td>
                   <td>{scheme.Title}</td>
-                  <td> {Moment(scheme.Applieddate).format('DD-MM-YYYY')}</td>
-                  <td> {Moment(scheme.Expired).format('DD-MM-YYYY')}</td>
-                  <td onClick={() => handlemoreinfo(scheme.Schemeid)}>
-                    <Button variant="info">More Info</Button>
+                  <td>
+                    {scheme.Applieddate
+                      ? Moment(scheme.Applieddate).format("DD-MM-YYYY")
+                      : "N/A"}
+                  </td>
+                  <td>
+                    {scheme.Expired
+                      ? Moment(scheme.Expired).format("DD-MM-YYYY")
+                      : "N/A"}
+                  </td>
+                  <td>
+                    <Button
+                      variant="info"
+                      onClick={() => handlemoreinfo(scheme.Schemeid)}
+                    >
+                      More Info
+                    </Button>
                   </td>
                 </tr>
+              ))
+            )}
+          </tbody>
+        </Table>
+      </div>
 
-                {show ? (
-                  <Modal
-                    show={show}
-                    backdrop="static"
-                    keyboard={true}
-                    size="xl"
-                    onHide={() => setShow(false)}
-                    dialogClassName="modal-190w"
-                    aria-labelledby="example-custom-modal-styling-title"
-                  >
-                    <Modal.Header closeButton>
-                      <Modal.Title id="example-custom-modal-styling-title">
-                        {morebtntry.Title}
-                      </Modal.Title>
-                    </Modal.Header>
-                    <Modal.Body>
-                      <p> {morebtntry.Schemeid} </p>
-                      <p> {morebtntry.Description} </p>
-                      <p> {morebtntry.Benefits} </p>
-                      <p> {morebtntry.How} </p>
-                      <p> {morebtntry.More} </p>
-                      <p>  {Moment(morebtntry.Start).format('DD-MM-YYYY')} </p>
-                        <p>  {Moment(morebtntry.Expired).format('DD-MM-YYYY')} </p>
-                      <p> {morebtntry.Category[0]} </p>
-                      <p> {morebtntry.Category[1]} </p>
-                      <p> {morebtntry.Farmertype[0]} </p>
-                      <p> {morebtntry.Farmertype[1]} </p>
-                    </Modal.Body>
-                  </Modal>
-                ) : null}
-              </>
-            );
-          })}
-        </tbody>
-      </Table>
+      {show && morebtntry ? (
+        <Modal
+          show={show}
+          backdrop="static"
+          keyboard={true}
+          size="xl"
+          onHide={() => setShow(false)}
+          aria-labelledby="applied-scheme-modal-title"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title id="applied-scheme-modal-title">
+              {morebtntry.Title}
+            </Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <p><strong>Scheme ID:</strong> {morebtntry.Schemeid}</p>
+            <p><strong>Description:</strong> {morebtntry.Description}</p>
+            <p><strong>Benefits:</strong> {morebtntry.Benefits}</p>
+            <p><strong>How to Apply:</strong> {morebtntry.How}</p>
+            <p><strong>More Info:</strong> {morebtntry.More}</p>
+            <p>
+              <strong>Start Date:</strong>{" "}
+              {morebtntry.Start ? Moment(morebtntry.Start).format("DD-MM-YYYY") : "N/A"}
+            </p>
+            <p>
+              <strong>Expired Date:</strong>{" "}
+              {morebtntry.Expired ? Moment(morebtntry.Expired).format("DD-MM-YYYY") : "N/A"}
+            </p>
+            <p>
+              <strong>Category:</strong>{" "}
+              {Array.isArray(morebtntry.Category) ? morebtntry.Category.join(", ") : "N/A"}
+            </p>
+            <p>
+              <strong>Farmer Type:</strong>{" "}
+              {Array.isArray(morebtntry.Farmertype) ? morebtntry.Farmertype.join(", ") : "N/A"}
+            </p>
+          </Modal.Body>
+        </Modal>
+      ) : null}
     </>
   );
 }

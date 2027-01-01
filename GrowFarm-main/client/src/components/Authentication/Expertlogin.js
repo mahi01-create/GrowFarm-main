@@ -53,7 +53,7 @@ function Expertregistration() {
         <div>
           <label>Password</label>
           <input
-            type="text"
+            type="password"
             name="Password"
             value={formData.Password}
             className="form-control"

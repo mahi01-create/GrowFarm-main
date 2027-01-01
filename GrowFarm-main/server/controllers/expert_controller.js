@@ -3,7 +3,14 @@ const expert_message = require('../models/expert_message')
 
 module.exports.registration = async function (req, res) {
     try {
-        expert.findOne({ Email: req.body.Email }, async function (err, expert_present) {
+        const { Email, Name, Mobile_no, Password } = req.body || {};
+        if (typeof Email !== "string" || typeof Password !== "string" || !Email.trim() || !Password) {
+            return res.json({
+                status: "error",
+                error: "Email and password are required"
+            });
+        }
+        expert.findOne({ Email: Email.trim() }, async function (err, expert_present) {
             if (err) {
                 console.log(err);
                 return res.json({
@@ -18,7 +25,12 @@ module.exports.registration = async function (req, res) {
                 });
             }
             else {
-                const newdata = await expert.create(req.body);
+                await expert.create({
+                    Email: Email.trim(),
+                    Name: typeof Name === "string" ? Name.trim() : "",
+                    Mobile_no,
+                    Password
+                });
                 return res.json({
                     status: "ok",
                     result: "Congratulation"
@@ -40,6 +52,12 @@ module.exports.registration = async function (req, res) {
 
 module.exports.expertlogin = function (req, res) {
     try {
+        if (typeof req.body.Email !== "string" || typeof req.body.Password !== "string") {
+            return res.json({
+                error: "Email and password are required",
+                status: "error"
+            });
+        }
 
         expert.findOne({ Email: req.body.Email }, function (err, expert_data) {
             if (err) {

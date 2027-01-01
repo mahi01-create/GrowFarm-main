@@ -3,7 +3,12 @@ const bill = require('../models/bill');
 const GST_details = require('../models/GST_details');
 
 module.exports.login = function (req, res) {
-    if (req.body.Username && req.body.Password) {
+    if (
+        typeof req.body.Username === "string" &&
+        typeof req.body.Password === "string" &&
+        req.body.Username &&
+        req.body.Password
+    ) {
         try {
             APMC.findOne({ Username: req.body.Username }, function (err, user) {
                 if (!user) {

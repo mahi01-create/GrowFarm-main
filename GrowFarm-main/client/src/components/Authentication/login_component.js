@@ -35,81 +35,38 @@ export default class Login extends Component {
     e.preventDefault();
 
     if (this.state.Password === "") {
-      const Password = this.state.Password;
-      const { Mobilenum, Farmerid } = this.state;
-      console.log(Mobilenum, Password, Farmerid);
-      fetch("http://localhost:8000/farmer/farmerlogin", {
-        method: "POST",
-        crossDomain: true,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        body: JSON.stringify({
-          Mobilenum,
-          Farmerid,
-          Password,
-        }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.Farmerid) {
-            console.log(data)
-            console.log(Password, "pin")
-            localStorage.setItem("user", JSON.stringify(data));
-            window.location.href = "./Myaccount";
-          }
-          else {
-            // alert(data)
-            console.log(data, "else")
-            console.log(Password, "pin")
-            console.log(data.error, "hahahaha")
-            const loginerroralert = data.error
-            this.setState({
-              loginerroralert
-            })
-          }
-        });
-    } else {
-      const Password = sha256(this.state.Password);
-      const { Mobilenum, Farmerid } = this.state;
-      console.log(Mobilenum, Password);
-      fetch("http://localhost:8000/farmer/farmerlogin", {
-        method: "POST",
-        crossDomain: true,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        body: JSON.stringify({
-          Mobilenum,
-          Farmerid,
-          Password,
-        }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.Farmerid) {
-            console.log(data)
-            console.log(Password, "pin")
-            localStorage.setItem("user", JSON.stringify(data));
-            window.location.href = "./Myaccount";
-          }
-          else {
-            // alert(data)
-            console.log(data, "else")
-            console.log(Password, "pin")
-            console.log(data.error, "hahahaha")
-            const loginerroralert = data.error
-            this.setState({
-              loginerroralert
-            })
-
-          }
-        });
+      this.setState({ loginerroralert: "Please enter password" });
+      return;
     }
+    const Password = sha256(this.state.Password);
+    const { Mobilenum, Farmerid } = this.state;
+    fetch("http://localhost:8000/farmer/farmerlogin", {
+      method: "POST",
+      crossDomain: true,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        Mobilenum,
+        Farmerid,
+        Password,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.Farmerid) {
+          localStorage.setItem("user", JSON.stringify(data));
+          window.location.href = "./Myaccount";
+        } else {
+          this.setState({
+            loginerroralert: data.error || "Login failed",
+          });
+        }
+      })
+      .catch(() => {
+        this.setState({ loginerroralert: "Unable to connect to server" });
+      });
   }
 
   render() {

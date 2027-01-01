@@ -5,7 +5,12 @@ const bill = require('../models/bill');
 
 //Admin login
 module.exports.login = function (req, res) {
-    if (req.body.Username && req.body.Password) {
+    if (
+        typeof req.body.Username === "string" &&
+        typeof req.body.Password === "string" &&
+        req.body.Username &&
+        req.body.Password
+    ) {
         try {
             admin_details.findOne({ Username: req.body.Username }, function (err, user) {
                 if (!user) {
@@ -98,7 +103,7 @@ module.exports.findfarmerbymobilenum = function (req, res) {
 module.exports.farmerinformation = function (req, res) {
     try {
 
-        farmer_info.findOne({ Farmerid: req.params.Farmerid }, function (err, farmerdata) {
+        farmer_info.findOne({ Farmerid: req.params.Farmerid }, "-Password", function (err, farmerdata) {
             if (err) {
                 console.log(err);
                 return res.json({

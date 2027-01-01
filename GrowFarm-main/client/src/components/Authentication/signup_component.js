@@ -7,17 +7,14 @@ import {
   RecaptchaVerifier,
   signInWithPhoneNumber,
 } from "firebase/auth";
-import Select from "react-select";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 import Modal from "react-bootstrap/Modal";
-import { async } from "@firebase/util";
 import Alert from "react-bootstrap/Alert";
 
 let otpglobalMob = 0;
 let otpglobal = 0;
 let newMobilenum = 0;
-let Districtss = "";
 const auth = getAuth(app);
 
 export default class SignUp extends Component {
@@ -126,7 +123,7 @@ export default class SignUp extends Component {
     const otp = this.state.otp;
     console.log(otp);
     console.log("try", this.state.otp);
-    if (otpglobalMob == otp) {
+    if (String(otpglobalMob) === String(otp)) {
       this.setState({
         verified: true,
         verifyOtp: false,
@@ -257,7 +254,7 @@ export default class SignUp extends Component {
     const emailotp = this.state.emailotp;
     console.log(emailotp);
     console.log("try", this.state.emailotp);
-    if (otpglobal == emailotp) {
+    if (String(otpglobal) === String(emailotp)) {
       this.setState({
         verifiedemail: true,
         verifyemailOtp: false,
@@ -595,7 +592,7 @@ export default class SignUp extends Component {
       if (!district) return;
       try {
         const response = await fetch(
-          `http://localhost:8000/District/${this.state.District}`
+          `http://localhost:8000/District/${encodeURIComponent(this.state.District)}`
         );
         const data = await response.json();
         console.log(data);
@@ -612,7 +609,7 @@ export default class SignUp extends Component {
       if (!this.state.District || !taluka) return;
       try {
         const response = await fetch(
-          `http://localhost:8000/District/${this.state.District}/${this.state.Taluka}`
+          `http://localhost:8000/District/${encodeURIComponent(this.state.District)}/${encodeURIComponent(this.state.Taluka)}`
         );
         const data = await response.json();
         console.log(data);
